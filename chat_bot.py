@@ -31,18 +31,28 @@ class ChatBot():
         response = self.llm.chat.completions.create(
             model = 'openai/gpt-oss-20b',
             messages = self.messages,
-            # stream = True
+            stream = True
         )
+
+        response_text = ''
+        for chunk in response:
+            if chunk.choices:
+                delta = chunk.choices[0].delta.content
+                if delta:
+                    print(delta, end='', flush=True)
+                    response_text += delta
+            if chunk.usage:
+                self.total_tokens += chunk.usage.total_tokens
+                self.input_tokens += chunk.usage.prompt_tokens
+                self.output_tokens += chunk.usage.completion_tokens
         
-        response_text = response.choices[0].message.content
+        print() 
 
         self.messages.append({
                     "role": "assistant",
                     "content": response_text
-                })
-        self.total_tokens += response.usage.total_tokens
-        self.input_tokens += response.usage.prompt_tokens
-        self.output_tokens += response.usage.completion_tokens
+                })  
+
         return response_text
 
     def chat(self):
@@ -52,8 +62,8 @@ class ChatBot():
             if user_input == 'q':
                 break    
             
-            bot_answer = self.bot(user_input)
-            print(bot_answer)  
+            self.bot(user_input)
+            
 
     def report(self):
         for message in self.messages:
