@@ -22,6 +22,17 @@ class ChatBot():
         self.input_tokens = 0
         self.output_tokens = 0
 
+    def trim_messages(self, max_number=4):
+        if (len(self.messages)<max_number):
+            return
+        system_messages = [m for m in self.messages if m['role'] == 'system']
+        other_messages = [m for m in self.messages if m['role'] != 'system']
+
+        trimmed_messages = other_messages[-max_number:]
+
+        self.messages = [*system_messages, *trimmed_messages]
+
+
     def bot(self, message):
         self.messages.append({
                     "role": "user",
@@ -52,6 +63,8 @@ class ChatBot():
                     "role": "assistant",
                     "content": response_text
                 })  
+
+        self.trim_messages()
 
         return response_text
 
